@@ -218,10 +218,17 @@ canvas#stage {
 
   const loadedImgs = new Array(BOOKS.length).fill(null);
   BOOKS.forEach((b, i) => {
-    const im = new Image();
-    im.crossOrigin = 'anonymous';
-    im.onload = () => { loadedImgs[i] = im; };
-    im.src = b.img;
+    const base = b.img.replace('images/', '');
+    const candidates = [b.img, base, './images/' + base, './' + base];
+    let step = 0;
+    const tryNext = () => {
+      if (step >= candidates.length) return;
+      const im = new Image();
+      im.onload = () => { loadedImgs[i] = im; };
+      im.onerror = () => { step++; tryNext(); };
+      im.src = candidates[step];
+    };
+    tryNext();
   });
 
   // Pre-generated neural particles for smooth 60fps background
@@ -702,4 +709,5 @@ canvas#stage {
 })();
 </script>
 
-</body></html>
+</body>
+</html>
